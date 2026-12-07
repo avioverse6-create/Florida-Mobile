@@ -1,5 +1,6 @@
 #include "StreamingWorld.h"
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 
 namespace sa {

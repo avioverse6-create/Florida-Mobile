@@ -56,6 +56,9 @@ Java_com_floridamobile_game_MainActivity_nativeScanGameData(JNIEnv* env, jobject
         report += "IMG entries: " + std::to_string(index.imgEntries) + "\n";
         report += "Collision models: " + std::to_string(index.collisionModels) + "\n";
         report += "DFF/TXD resources indexed: " + std::to_string(index.renderWareFiles) + "\n";
+        report += "DFF models decoded: " + std::to_string(index.decodedDffModels) + "\n";
+        report += "Decoded vertices: " + std::to_string(index.decodedDffVertices) + "\n";
+        report += "Decoded triangles: " + std::to_string(index.decodedDffTriangles) + "\n";
         report += "NPCs and vehicles are not spawned.";
         __android_log_print(ANDROID_LOG_INFO, "FloridaMobile", "%s", report.c_str());
     }

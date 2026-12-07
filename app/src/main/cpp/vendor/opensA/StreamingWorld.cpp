@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <filesystem>
+#include <unordered_set>
 
 namespace sa {
 
@@ -61,9 +63,22 @@ bool StreamingWorld::Build(const std::string &root, std::string *error) {
 	for (auto &m : ide.AllModels()) modelByName[Lower(m.second)] = m.first;
 
 	std::vector<std::string> paths;
-	for (const char *p : {"models/gta3.img", "models/gta_int.img", "models/player.img"}) paths.push_back(root + "/" + p);
+	std::unordered_set<std::string> seenPaths;
+	auto addArchive = [&](const std::string &path, bool required) {
+		if (!std::filesystem::exists(path)) return !required;
+		std::string key = Lower(path);
+		if (seenPaths.insert(key).second) paths.push_back(path);
+		return true;
+	};
+	if (!addArchive(Join(root, "models/gta3.img"), true)) return fail("cannot find models/gta3.img");
+	addArchive(Join(root, "models/gta_int.img"), false);
+	addArchive(Join(root, "models/player.img"), false);
+	for (auto &d : d0)
+		if (d.kind == "IMG" && Lower(d.arg).find("cutscene") == std::string::npos)
+			if (!addArchive(Join(root, d.arg), false)) return fail("cannot index IMG archive " + d.arg);
 	for (auto &d : d1)
-		if (d.kind == "IMG" && Lower(d.arg).find("cutscene") == std::string::npos) paths.push_back(Join(root, d.arg));
+		if (d.kind == "IMG" && Lower(d.arg).find("cutscene") == std::string::npos)
+			if (!addArchive(Join(root, d.arg), false)) return fail("cannot index IMG archive " + d.arg);
 
 	archives.resize(paths.size());
 	for (size_t a = 0; a < paths.size(); a++) {

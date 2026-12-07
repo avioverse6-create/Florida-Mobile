@@ -1,6 +1,9 @@
 #include "GameAssetIndex.h"
 #include "../vendor/opensA/ImgV2.h"
 #include "../vendor/opensA/TextData.h"
+#include "../vendor/opensA/BinaryIpl.h"
+#include "../vendor/opensA/ColBounds.h"
+#include "../vendor/opensA/RwChunks.h"
 #include <algorithm>
 #include <cctype>
 #include <filesystem>

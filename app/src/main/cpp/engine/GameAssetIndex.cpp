@@ -5,6 +5,7 @@
 #include "../vendor/opensA/ColBounds.h"
 #include "../vendor/opensA/RwChunks.h"
 #include "RenderWareModel.h"
+#include "../vendor/opensA/StreamingWorld.h"
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
@@ -78,5 +79,12 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
    }
   }
  }
- r.valid=r.ideFiles>0&&r.imgArchives>0;if(!r.valid)r.error="No readable IDE definitions or IMG archives found";return r;
+ sa::StreamingWorld streamingWorld;
+ if(streamingWorld.Build(rootText,&r.streamingError)){
+  r.streamingArchives=streamingWorld.archives.size();
+  r.streamingResources=static_cast<std::size_t>(streamingWorld.store.CountWithArchiveEntry());
+ }
+ r.valid=r.ideFiles>0&&r.imgArchives>0;
+ if(!r.valid)r.error="No readable IDE definitions or IMG archives found";
+ return r;
 }

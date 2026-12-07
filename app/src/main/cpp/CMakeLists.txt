@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project(florida_native LANGUAGES CXX)
 
 include(FetchContent)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(LIBRW_PLATFORM NULL CACHE STRING "" FORCE)
 set(LIBRW_TOOLS OFF CACHE BOOL "" FORCE)
 set(LIBRW_INSTALL OFF CACHE BOOL "" FORCE)
@@ -9,7 +10,6 @@ set(LIBRW_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(librw
     GIT_REPOSITORY https://github.com/aap/librw.git
     GIT_TAG 18532c2e13efbc1aa43f0b00b4459831f9414de0
-    GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(librw)
 

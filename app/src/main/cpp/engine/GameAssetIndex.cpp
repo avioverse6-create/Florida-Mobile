@@ -7,6 +7,10 @@
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <unordered_map>
+#include <cstdint>
 #include <string>
 #include <vector>
 namespace fs=std::filesystem;
@@ -24,8 +28,48 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
   else if(k=="img"){if(fs::exists(p))imgs.push_back(p);}
  }
  r.objectDefinitions=ide.ObjectCount();r.vehicleDefinitions=ide.VehicleCount();r.pedDefinitions=ide.PedCount();
- for(const auto& p:ipls){sa::IplText ipl;bool binary=false;if(!sa::LoadIplText(p.string(),ipl,binary))continue;++r.iplFiles;if(binary)++r.binaryIplFiles;else r.textInstances+=ipl.insts.size();}
- for(const auto& p:imgs){sa::ImgV2 a;if(a.Open(p.string())){++r.imgArchives;r.imgEntries+=a.Entries().size();}}
- for(const char* rel:{"models/gta3.img","models/gta_int.img","models/player.img"}){auto p=root/rel;if(!fs::exists(p))continue;bool seen=std::any_of(imgs.begin(),imgs.end(),[&](const fs::path& x){return x==p;});if(seen)continue;sa::ImgV2 a;if(a.Open(p.string())){++r.imgArchives;r.imgEntries+=a.Entries().size();}}
+ for(const auto& p:ipls){
+  sa::IplText ipl; bool binary=false;
+  if(!sa::LoadIplText(p.string(),ipl,binary)) continue;
+  ++r.iplFiles;
+  if(binary){
+   ++r.binaryIplFiles;
+   std::ifstream f(p,std::ios::binary);
+   std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)),{});
+   sa::BinaryIpl parsed; const char* err=nullptr;
+   if(sa::ParseBinaryIpl(bytes.data(),bytes.size(),parsed,&err)) r.binaryInstances+=parsed.insts.size();
+  } else r.textInstances+=ipl.insts.size();
+ }
+ for(const auto& p:imgs){
+  sa::ImgV2 archive; if(!archive.Open(p.string())) continue;
+  ++r.imgArchives; r.imgEntries+=archive.Entries().size();
+  for(const auto& entry:archive.Entries()){
+   auto dot=entry.name.find_last_of('.');
+   if(dot==std::string::npos) continue;
+   auto ext=lower(entry.name.substr(dot+1));
+   if(ext!="ipl"&&ext!="col"&&ext!="dff"&&ext!="txd") continue;
+   std::vector<uint8_t> bytes; if(!archive.Read(entry,bytes)) continue;
+   if(ext=="ipl"){
+    sa::BinaryIpl parsed; const char* err=nullptr;
+    if(sa::ParseBinaryIpl(bytes.data(),bytes.size(),parsed,&err)){++r.binaryIplFiles;r.binaryInstances+=parsed.insts.size();}
+   } else if(ext=="col"){
+    std::unordered_map<std::string,sa::ColModel> models;
+    r.collisionModels+=sa::ParseColModels(bytes.data(),bytes.size(),models);
+   } else {
+    sa::RwWalkStats stats; const char* err=nullptr;
+    if(sa::WalkRwStream(bytes.data(),bytes.size(),stats,&err)){
+     ++r.renderWareFiles;r.renderWareGeometries+=stats.geometries;r.renderWareTextures+=stats.textures;
+    }
+   }
+  }
+ }
+ for(const char* rel:{"models/gta3.img","models/gta_int.img","models/player.img"}){
+  auto p=root/rel;
+  if(!fs::exists(p)) continue;
+  bool seen=std::any_of(imgs.begin(),imgs.end(),[&](const fs::path& x){return x==p;});
+  if(seen) continue;
+  sa::ImgV2 archive; if(!archive.Open(p.string())) continue;
+  ++r.imgArchives; r.imgEntries+=archive.Entries().size();
+ }
  r.valid=r.ideFiles>0&&r.imgArchives>0;if(!r.valid)r.error="No readable IDE definitions or IMG archives found";return r;
 }

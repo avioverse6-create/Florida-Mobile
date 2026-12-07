@@ -4,6 +4,7 @@
 #include "../vendor/opensA/BinaryIpl.h"
 #include "../vendor/opensA/ColBounds.h"
 #include "../vendor/opensA/RwChunks.h"
+#include "RenderWareModel.h"
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
@@ -62,8 +63,18 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
     std::unordered_map<std::string,sa::ColModel> models;
     r.collisionModels+=sa::ParseColModels(bytes.data(),bytes.size(),models);
    } else if(ext=="dff" || ext=="txd"){
-    // Count indexed assets without loading their potentially large payloads during import.
+    // Index every resource cheaply; fully decode only a small sample during import diagnostics.
     ++r.renderWareFiles;
+    if(ext=="dff" && r.decodedDffModels<3){
+     std::vector<uint8_t> bytes;
+     DecodedDff decoded;
+     std::string decodeError;
+     if(archive.Read(entry,bytes) && DecodeDff(bytes.data(),bytes.size(),decoded,&decodeError)){
+      ++r.decodedDffModels;
+      r.decodedDffVertices+=decoded.vertices;
+      r.decodedDffTriangles+=decoded.triangles;
+     }
+    }
    }
   }
  }

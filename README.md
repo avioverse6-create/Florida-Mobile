@@ -7,8 +7,9 @@ Android-first native C++ game project targeting an APK. The intended world is th
 - Android Gradle application scaffold with Kotlin lifecycle wrapper and JNI.
 - OpenGL ES 3 surface and native C++20 library.
 - Android Storage Access Framework folder picker. It imports the selected game's `data/` and `models/` directories into app-scoped storage, then runs the native asset indexer.
-- MIT-licensed openSA parsers integrated for IMG v2, GTA DAT/IDE/text IPL, binary IPL and COL collision records.
-- RenderWare chunk inspection utilities are included; the current import scan only indexes DFF/TXD archive entries and does not decode them into GPU meshes yet.
+- MIT-licensed openSA parsers integrated for IMG v2, GTA DAT/IDE/text IPL, binary IPL and COL collision records, plus a streaming archive directory.
+- Pinned MIT-licensed librw dependency and a CPU-side DFF clump/triangle decoder for CPU-readable geometry; GPU upload/draw and complete native DFF coverage are not yet implemented.
+- RenderWare chunk inspection utilities and a small DFF decode diagnostic are included; TXD texture decoding is still pending.
 - Editable world-object registry supports add, remove, enable/disable, move and spatial visibility queries.
 - **No NPCs, pedestrians, traffic or vehicles are spawned or implemented as gameplay systems**, per current project scope.
 
@@ -35,9 +36,9 @@ GitHub Actions is configured to build a debug APK and upload it as `Florida-Mobi
 
 ## Next implementation stages
 
-1. Complete streaming-world manifest construction from all DAT, IDE, IPL and IMG resources.
-2. RenderWare DFF geometry decoding and TXD texture decoding/upload.
-3. Convert IPL placements into streamed renderable objects with LOD.
+1. Convert every text and binary IPL placement into a streamed renderable world object.
+2. Complete DFF decoding for all San Andreas native geometry formats and upload mesh data to OpenGL ES.
+3. TXD texture decoding/upload and material binding.
 4. COL collision integration, player controller and camera.
 5. Terrain/water/sky, lighting, touch HUD and Android performance profiling.
 

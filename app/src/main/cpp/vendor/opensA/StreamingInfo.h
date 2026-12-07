@@ -1,6 +1,7 @@
 // CStreamingInfo (20 bytes, stride verified in CStreaming::Init2 0x5B8AD0) and the slot array.
 // Field order follows the SA layout; flag/load-state values come from the gta-reversed reconstruction.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 #include "Pools.h"

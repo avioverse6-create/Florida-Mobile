@@ -4,6 +4,7 @@
 #include <string>
 #include "engine/WorldStream.h"
 #include "engine/GameAssetIndex.h"
+#include "engine/RenderWareModel.h"
 
 namespace {
     WorldStream g_world;
@@ -14,6 +15,12 @@ extern "C" JNIEXPORT jboolean JNICALL
 Java_com_floridamobile_game_MainActivity_nativeCreate(JNIEnv*, jobject) {
     g_initialized = true;
     glEnable(GL_DEPTH_TEST);
+    std::string rwError;
+    if (!InitializeRenderWare(&rwError)) {
+        __android_log_print(ANDROID_LOG_ERROR, "FloridaMobile", "RenderWare init failed: %s", rwError.c_str());
+    } else {
+        __android_log_print(ANDROID_LOG_INFO, "FloridaMobile", "RenderWare decoder initialized");
+    }
     __android_log_print(ANDROID_LOG_INFO, "FloridaMobile", "Native core initialized");
     return JNI_TRUE;
 }

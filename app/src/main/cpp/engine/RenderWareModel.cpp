@@ -1,6 +1,7 @@
 #include "RenderWareModel.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 #include <rw.h>
 
@@ -88,7 +89,7 @@ bool DecodeDff(const uint8_t* bytes,std::size_t size,DecodedDff& output,std::str
                 parts[m].material.color[1]=color.green/255.f;
                 parts[m].material.color[2]=color.blue/255.f;
                 parts[m].material.color[3]=color.alpha/255.f;
-                if(material->texture)parts[m].material.textureName=material->texture->name;
+                if(material->texture)parts[m].material.textureName.assign(material->texture->name,strnlen(material->texture->name,sizeof(material->texture->name)));
             }
         }
         for(int t=0;t<geometry->numTriangles;++t){
@@ -99,13 +100,13 @@ bool DecodeDff(const uint8_t* bytes,std::size_t size,DecodedDff& output,std::str
             rw::RGBA materialColor=rw::makeRGBA(255,255,255,255);
             if(geometry->matList.materials&&mat<static_cast<std::size_t>(geometry->matList.numMaterials)&&geometry->matList.materials[mat])
                 materialColor=geometry->matList.materials[mat]->color;
+            if(tri.v[0]>=geometry->numVertices||tri.v[1]>=geometry->numVertices||tri.v[2]>=geometry->numVertices)continue;
             for(int corner=0;corner<3;++corner){
                 const uint16_t index=tri.v[corner];
-                if(index>=geometry->numVertices)continue;
                 part.indices.push_back(static_cast<uint32_t>(part.vertices.size()));
                 part.vertices.push_back(MakeVertex(geometry,morph,index,transform,materialColor));
             }
-            if(part.indices.size()>=3)++output.triangles;
+            ++output.triangles;
         }
         for(auto& part:parts){
             if(!part.indices.empty()){

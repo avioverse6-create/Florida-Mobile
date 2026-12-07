@@ -1,5 +1,6 @@
 #include "RenderWareModel.h"
 #include <algorithm>
+#include <cmath>
 #include <mutex>
 #include <rw.h>
 

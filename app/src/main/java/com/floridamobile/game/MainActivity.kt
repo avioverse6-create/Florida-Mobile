@@ -119,7 +119,7 @@ class MainActivity : Activity() {
         status.text = "Importing data and model archives. Large archives may take a while."
         io.execute {
             try {
-                val destination = File(filesDir, "gameData")
+                val destination = File(getExternalFilesDir(null) ?: filesDir, "gameData")
                 destination.mkdirs()
                 copyRequiredFolders(treeUri, destination)
                 val report = nativeScanGameData(destination.absolutePath)

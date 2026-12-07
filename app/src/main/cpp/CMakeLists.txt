@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(florida_native LANGUAGES CXX)
+add_library(florida_native SHARED native-lib.cpp engine/WorldStream.cpp)
+target_compile_features(florida_native PRIVATE cxx_std_20)
+target_compile_options(florida_native PRIVATE -Wall -Wextra -Wpedantic)
+find_library(log-lib log)
+find_library(gles-lib GLESv3)
+target_link_libraries(florida_native ${log-lib} ${gles-lib})

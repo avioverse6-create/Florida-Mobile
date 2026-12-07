@@ -59,6 +59,9 @@ Java_com_floridamobile_game_MainActivity_nativeScanGameData(JNIEnv* env, jobject
         report += "DFF models decoded: " + std::to_string(index.decodedDffModels) + "\n";
         report += "Decoded vertices: " + std::to_string(index.decodedDffVertices) + "\n";
         report += "Decoded triangles: " + std::to_string(index.decodedDffTriangles) + "\n";
+        report += "Streaming archives: " + std::to_string(index.streamingArchives) + "\n";
+        report += "Indexed streaming resources: " + std::to_string(index.streamingResources) + "\n";
+        if (!index.streamingError.empty()) report += "Streaming note: " + index.streamingError + "\n";
         report += "NPCs and vehicles are not spawned.";
         __android_log_print(ANDROID_LOG_INFO, "FloridaMobile", "%s", report.c_str());
     }

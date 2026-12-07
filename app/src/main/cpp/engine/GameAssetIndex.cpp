@@ -19,7 +19,7 @@ namespace fs=std::filesystem;
 static std::string lower(std::string s){std::transform(s.begin(),s.end(),s.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});return s;}
 static fs::path resolvePath(const fs::path& root,std::string rel){std::replace(rel.begin(),rel.end(),'\\','/');return root/fs::path(rel);}
 GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
- GameAssetIndex r; const fs::path root(rootText);
+ GameAssetIndex r; const fs::path root(rootText); std::size_t dffDecodeAttempts=0;
  if(!fs::exists(root/"data/default.dat")||!fs::exists(root/"data/gta.dat")){r.error="Missing data/default.dat or data/gta.dat";return r;}
  std::vector<sa::DatDirective> ds;
  if(!sa::LoadGtaDat((root/"data/default.dat").string(),ds)||!sa::LoadGtaDat((root/"data/gta.dat").string(),ds)){r.error="Unable to read GTA DAT files";return r;}
@@ -66,7 +66,8 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
    } else if(ext=="dff" || ext=="txd"){
     // Index every resource cheaply; fully decode only a small sample during import diagnostics.
     ++r.renderWareFiles;
-    if(ext=="dff" && r.decodedDffModels<3){
+    if(ext=="dff" && dffDecodeAttempts<3){
+     ++dffDecodeAttempts;
      std::vector<uint8_t> bytes;
      DecodedDff decoded;
      std::string decodeError;

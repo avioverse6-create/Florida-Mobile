@@ -1,35 +1,45 @@
 # Florida-Mobile
 
-Android-first native C++ game project targeting an APK. The intended world is the complete GTA San Andreas map, loaded from game data supplied locally by the user.
+Android-first native C++ game project targeting an APK. The intended world is the complete GTA San Andreas map, loaded from game data selected locally on the Android device.
 
 ## Current implementation status
 
 - Android Gradle application scaffold with Kotlin lifecycle wrapper and JNI.
-- C++20 native library and OpenGL ES 3 surface.
-- MIT-licensed openSA parsers integrated for IMG v2, GTA DAT/IDE/text IPL, binary IPL, RenderWare chunk validation and COL collision records.
-- Game-data indexer scans core archives and reports parsed resource counts.
+- OpenGL ES 3 surface and native C++20 library.
+- Android Storage Access Framework folder picker. It imports the selected game's `data/` and `models/` directories into app-scoped storage, then runs the native asset indexer.
+- MIT-licensed openSA parsers integrated for IMG v2, GTA DAT/IDE/text IPL, binary IPL and COL collision records.
+- RenderWare chunk inspection utilities are included; the current import scan only indexes DFF/TXD archive entries and does not decode them into GPU meshes yet.
 - Editable world-object registry supports add, remove, enable/disable, move and spatial visibility queries.
-- **No NPCs, pedestrians, traffic or vehicles are implemented or spawned**, per current project scope.
+- **No NPCs, pedestrians, traffic or vehicles are spawned or implemented as gameplay systems**, per current project scope.
 
-This is still an engine foundation. It does not yet render GTA DFF geometry or TXD textures, does not yet decode every binary IPL sector into renderable entities, and is not yet a playable San Andreas build. No APK has been confirmed successful yet; check the Android Actions workflow for build status.
+The current app is an import/engine foundation. It does not yet render GTA DFF geometry or TXD textures, does not yet convert all IPL placements into live renderable entities, and is not yet a playable San Andreas build. No successful APK build has been confirmed yet; the GitHub Actions workflow must complete successfully before an APK artifact can be provided.
+
+## Android import
+
+1. Open the app.
+2. Tap **IMPORT GTA SA DATA**.
+3. Select the GTA San Andreas root folder containing both `data/` and `models/`.
+4. Keep the app open while it copies the directories and indexes the archives.
+
+The import can require substantial free storage because model archives are large. The copy is placed in app-specific external storage when available, with internal app storage as fallback. Android may report a storage error if there is not enough free space.
 
 ## Build requirements
 
 - JDK 17
-- Android SDK 35
-- Android NDK side-by-side
+- Android SDK platform 35 and build tools 35.0.0
+- Android NDK 27.2.12479018
 - CMake 3.22.1
 - Gradle 8.9 / Android Gradle Plugin 8.7.3
 
-Build with `gradle :app:assembleDebug` in an Android build environment.
+GitHub Actions is configured to build a debug APK and upload it as `Florida-Mobile-debug-apk`.
 
 ## Next implementation stages
 
-1. Android Storage Access Framework integration for selecting local game data without a PC.
-2. Complete streaming-world manifest construction from DAT, IDE, IPL and IMG archives.
-3. RenderWare DFF geometry decoding, TXD texture decoding/upload and COL collision integration.
-4. Camera, player controller, terrain/water/sky, lighting and touch HUD.
-5. Mobile memory budgets, LOD, async IO and device profiling.
+1. Complete streaming-world manifest construction from all DAT, IDE, IPL and IMG resources.
+2. RenderWare DFF geometry decoding and TXD texture decoding/upload.
+3. Convert IPL placements into streamed renderable objects with LOD.
+4. COL collision integration, player controller and camera.
+5. Terrain/water/sky, lighting, touch HUD and Android performance profiling.
 
 NPC and vehicle systems remain intentionally out of scope until requested.
 
@@ -39,6 +49,6 @@ This repository does not include Rockstar game archives or extracted proprietary
 
 ## Layout
 
-- `app/src/main/java`: Android activity and OpenGL ES surface.
+- `app/src/main/java`: Android activity, folder import and OpenGL ES surface.
 - `app/src/main/cpp/engine`: native world/index systems.
 - `app/src/main/cpp/vendor/opensA`: attributed openSA parsers.

@@ -1,35 +1,44 @@
 # Florida-Mobile
 
-Android-first native game project. Target: Android APK, C++20 engine core, Android NDK/CMake and OpenGL ES 3.
+Android-first native C++ game project targeting an APK. The intended world is the complete GTA San Andreas map, loaded from game data supplied locally by the user.
 
-## Current status
+## Current implementation status
 
-This is the initial Android application scaffold. It is not yet a playable game and does not yet contain or render the San Andreas world.
+- Android Gradle application scaffold with Kotlin lifecycle wrapper and JNI.
+- C++20 native library and OpenGL ES 3 surface.
+- MIT-licensed openSA parsers integrated for IMG v2, GTA DAT/IDE/text IPL, binary IPL, RenderWare chunk validation and COL collision records.
+- Game-data indexer scans core archives and reports parsed resource counts.
+- Editable world-object registry supports add, remove, enable/disable, move and spatial visibility queries.
+- **No NPCs, pedestrians, traffic or vehicles are implemented or spawned**, per current project scope.
+
+This is still an engine foundation. It does not yet render GTA DFF geometry or TXD textures, does not yet decode every binary IPL sector into renderable entities, and is not yet a playable San Andreas build. No APK has been confirmed successful yet; check the Android Actions workflow for build status.
 
 ## Build requirements
 
 - JDK 17
 - Android SDK 35
-- Android NDK (side-by-side)
+- Android NDK side-by-side
 - CMake 3.22.1
-- Gradle 8.x / Android Gradle Plugin 8.7.3
+- Gradle 8.9 / Android Gradle Plugin 8.7.3
 
-Open the repository as an Android Gradle project and build the app module. A Gradle wrapper will be added after validating the Android build environment.
+Build with `gradle :app:assembleDebug` in an Android build environment.
 
-## Roadmap
+## Next implementation stages
 
-1. Validate native Android build for arm64-v8a.
-2. Add a licensed asset import pipeline and asset provenance manifest.
-3. Implement IDE/IPL world metadata parsing and DFF/TXD/COL resource readers with test fixtures.
-4. Implement spatial streaming, LOD, collision and mobile memory budgets.
-5. Add player controller, camera, vehicles, NPC systems and editable HUD.
+1. Android Storage Access Framework integration for selecting local game data without a PC.
+2. Complete streaming-world manifest construction from DAT, IDE, IPL and IMG archives.
+3. RenderWare DFF geometry decoding, TXD texture decoding/upload and COL collision integration.
+4. Camera, player controller, terrain/water/sky, lighting and touch HUD.
+5. Mobile memory budgets, LOD, async IO and device profiling.
 
-## Assets and licensing
+NPC and vehicle systems remain intentionally out of scope until requested.
 
-No proprietary GTA San Andreas game data is included. Do not commit original game archives or extracted copyrighted assets to this public repository without redistribution permission. User-provided assets must have documented provenance and suitable rights for the intended distribution.
+## Asset and licensing policy
+
+This repository does not include Rockstar game archives or extracted proprietary game data. Supply only game files you are entitled to use. Do not publish original game archives or extracted copyrighted resources in this public repository without redistribution permission.
 
 ## Layout
 
-- app/src/main/java: Android activity and OpenGL ES surface
-- app/src/main/cpp: C++ native entry points
-- app/src/main/cpp/engine: platform-independent engine systems
+- `app/src/main/java`: Android activity and OpenGL ES surface.
+- `app/src/main/cpp/engine`: native world/index systems.
+- `app/src/main/cpp/vendor/opensA`: attributed openSA parsers.

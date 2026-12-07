@@ -27,6 +27,10 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
   else if(k=="ipl"){if(fs::exists(p))ipls.push_back(p);}
   else if(k=="img"){if(fs::exists(p))imgs.push_back(p);}
  }
+ for(const char* rel:{"models/gta3.img","models/gta_int.img","models/player.img"}){
+  auto path=root/rel;
+  if(fs::exists(path)&&std::find(imgs.begin(),imgs.end(),path)==imgs.end()) imgs.push_back(path);
+ }
  r.objectDefinitions=ide.ObjectCount();r.vehicleDefinitions=ide.VehicleCount();r.pedDefinitions=ide.PedCount();
  for(const auto& p:ipls){
   sa::IplText ipl; bool binary=false;
@@ -62,14 +66,6 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
     }
    }
   }
- }
- for(const char* rel:{"models/gta3.img","models/gta_int.img","models/player.img"}){
-  auto p=root/rel;
-  if(!fs::exists(p)) continue;
-  bool seen=std::any_of(imgs.begin(),imgs.end(),[&](const fs::path& x){return x==p;});
-  if(seen) continue;
-  sa::ImgV2 archive; if(!archive.Open(p.string())) continue;
-  ++r.imgArchives; r.imgEntries+=archive.Entries().size();
  }
  r.valid=r.ideFiles>0&&r.imgArchives>0;if(!r.valid)r.error="No readable IDE definitions or IMG archives found";return r;
 }

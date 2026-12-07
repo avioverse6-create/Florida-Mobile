@@ -51,19 +51,19 @@ GameAssetIndex IndexGameDataDirectory(const std::string& rootText){
    auto dot=entry.name.find_last_of('.');
    if(dot==std::string::npos) continue;
    auto ext=lower(entry.name.substr(dot+1));
-   if(ext!="ipl"&&ext!="col"&&ext!="dff"&&ext!="txd") continue;
-   std::vector<uint8_t> bytes; if(!archive.Read(entry,bytes)) continue;
    if(ext=="ipl"){
+    std::vector<uint8_t> bytes;
+    if(!archive.Read(entry,bytes)) continue;
     sa::BinaryIpl parsed; const char* err=nullptr;
     if(sa::ParseBinaryIpl(bytes.data(),bytes.size(),parsed,&err)){++r.binaryIplFiles;r.binaryInstances+=parsed.insts.size();}
    } else if(ext=="col"){
+    std::vector<uint8_t> bytes;
+    if(!archive.Read(entry,bytes)) continue;
     std::unordered_map<std::string,sa::ColModel> models;
     r.collisionModels+=sa::ParseColModels(bytes.data(),bytes.size(),models);
-   } else {
-    sa::RwWalkStats stats; const char* err=nullptr;
-    if(sa::WalkRwStream(bytes.data(),bytes.size(),stats,&err)){
-     ++r.renderWareFiles;r.renderWareGeometries+=stats.geometries;r.renderWareTextures+=stats.textures;
-    }
+   } else if(ext=="dff" || ext=="txd"){
+    // Count indexed assets without loading their potentially large payloads during import.
+    ++r.renderWareFiles;
    }
   }
  }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(florida_native LANGUAGES CXX)
-add_library(florida_native SHARED native-lib.cpp engine/WorldStream.cpp engine/GameAssetIndex.cpp vendor/opensA/ImgV2.cpp vendor/opensA/TextData.cpp vendor/opensA/BinaryIpl.cpp vendor/opensA/RwChunks.cpp vendor/opensA/ColBounds.cpp)
+add_library(florida_native SHARED native-lib.cpp engine/WorldStream.cpp engine/GameAssetIndex.cpp vendor/opensA/ImgV2.cpp vendor/opensA/TextData.cpp vendor/opensA/BinaryIpl.cpp vendor/opensA/RwChunks.cpp vendor/opensA/ColBounds.cpp vendor/opensA/StreamingWorld.cpp vendor/opensA/Streamer.cpp)
 target_compile_features(florida_native PRIVATE cxx_std_20)
 target_compile_options(florida_native PRIVATE -Wall -Wextra -Wpedantic)
 find_library(log-lib log)
